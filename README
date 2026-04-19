@@ -1,0 +1,23 @@
+# 🌞 Solar Cost Estimator & Proposal Generator
+
+## 🚀 Overview
+This is a full-stack application that estimates solar installation size, cost, and ROI based on user electricity usage. It also generates automated proposals.
+
+## ⚙️ Features
+- Solar system size calculation
+- Cost and ROI estimation
+- Automated proposal generation
+- FastAPI backend
+- Streamlit frontend
+
+## 🛠 Tech Stack
+- Python
+- FastAPI
+- Streamlit
+- REST APIs
+
+## ▶️ Run Locally
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+streamlit run ui/streamlit_app.py
