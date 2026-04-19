@@ -1,25 +1,54 @@
 import streamlit as st
 import requests
 
-st.title("🌞 Solar Cost Estimator")
+# Page config
+st.set_page_config(page_title="Solar Estimator", page_icon="🌞")
 
-bill = st.number_input("Enter Monthly Electricity Bill (₹)", min_value=0.0)
+st.title("🌞 Solar Cost Estimator & Proposal Generator")
 
+st.markdown("Enter your monthly electricity bill to get solar system estimation, cost, and ROI.")
+
+# Input
+bill = st.number_input(
+    "Enter Monthly Electricity Bill (₹)",
+    min_value=0.0,
+    step=100.0
+)
+
+# Button
 if st.button("Generate Estimate"):
-    try:
-        response = requests.post(
-            "http://127.0.0.1:8000/estimate",
-            json={"monthly_bill": bill}
-        )
 
-        data = response.json()
+    if bill <= 0:
+        st.warning("⚠️ Please enter a valid electricity bill.")
+    else:
+        try:
+            # ✅ Use your LIVE backend URL here
+            response = requests.post(
+                "https://solar-ai-estimator.onrender.com/estimate",
+                json={"monthly_bill": bill},
+                timeout=10
+            )
 
-        st.subheader("📊 Calculation")
-        st.write(data["calculation"])
+            if response.status_code == 200:
+                data = response.json()
 
-        st.subheader("📄 Proposal")
-        st.text(data["proposal"])
+                st.success("✅ Estimation Generated Successfully")
 
-    except:
-        st.error("⚠️ Backend not running. Please start FastAPI server.")
-        st.error("⚠️ Backend not running. Please start FastAPI server.")
+                # Output
+                st.subheader("📊 Calculation Details")
+                st.write(data.get("calculation", "No data available"))
+
+                st.subheader("📄 Proposal")
+                st.text(data.get("proposal", "No proposal available"))
+
+            else:
+                st.error("❌ Failed to fetch data from backend")
+
+        except requests.exceptions.ConnectionError:
+            st.error("⚠️ Cannot connect to backend. Please try again later.")
+
+        except requests.exceptions.Timeout:
+            st.error("⏳ Request timed out. Backend might be slow (free tier). Try again.")
+
+        except Exception as e:
+            st.error(f"⚠️ Unexpected error: {e}")
